@@ -238,8 +238,9 @@ class _AiReviewSheetState extends ConsumerState<AiReviewSheet> {
   }
 
   String _moneyText(double amount, String currency) {
-    if (currency == 'JPY') return amount.round().toString();
-    return amount.toStringAsFixed(2);
+    final digits = currencyFractionDigits(currency);
+    if (digits == 0) return amount.round().toString();
+    return amount.toStringAsFixed(digits);
   }
 
   String _rateText(double rate) {

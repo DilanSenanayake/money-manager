@@ -13,7 +13,7 @@ public static class ReceiptCurrencyConversion
 
     public static decimal RoundMoney(decimal amount, string currency)
     {
-        var digits = string.Equals(currency, "JPY", StringComparison.OrdinalIgnoreCase) ? 0 : 2;
+        var digits = Currencies.MinorUnits(currency);
         return decimal.Round(amount, digits, MidpointRounding.AwayFromZero);
     }
 

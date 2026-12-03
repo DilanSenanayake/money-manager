@@ -144,7 +144,7 @@ See [`apps/api/README.md`](./apps/api/README.md) for endpoints and run instructi
 - Profile: display name + base currency
 - Manual exchange rates (`exchange_rates` table) convert wallet balances into the base currency for dashboard, budget, and analytics totals. A missing rate hides the combined total instead of assuming 1:1
 - These saved rates are separate from Check & Save. A note, SMS, or receipt uses a live rate only while you review it (§3.9)
-- Supported currencies: USD, EUR, GBP, LKR, INR, JPY, AUD, CAD, CHF, SGD
+- Supported currencies: common circulating ISO 4217 codes (national and regional), including USD, EUR, GBP, LKR, INR, JPY, AUD, CAD, CHF, SGD, CNY, NZD, HKD, KRW, THB, AED, SAR, and ~150 others — see `CURRENCIES` in `apps/web/src/lib/schemas.ts` / `Currencies.Codes` in the API
 - Page: `/settings`
 - Helpers: `apps/web/src/lib/currency.ts`, `apps/web/src/app/actions/settings.ts`
 

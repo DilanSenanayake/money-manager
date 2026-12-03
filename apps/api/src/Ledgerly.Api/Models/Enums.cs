@@ -41,8 +41,47 @@ public static class RecurringFrequencies
 
 public static class Currencies
 {
-    public static readonly HashSet<string> All =
+    /// <summary>Common circulating ISO 4217 codes (national and regional), alphabetical.</summary>
+    public static readonly string[] Codes =
     [
-        "USD", "EUR", "GBP", "LKR", "INR", "JPY", "AUD", "CAD", "CHF", "SGD"
+        "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN",
+        "BAM", "BBD", "BDT", "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL",
+        "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY",
+        "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP",
+        "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD",
+        "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR",
+        "IQD", "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF",
+        "KRW", "KWD", "KYD", "KZT", "LAK", "LBP", "LKR", "LRD", "LSL", "LYD",
+        "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR", "MVR",
+        "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD",
+        "OMR", "PAB", "PEN", "PGK", "PHP", "PKR", "PLN", "PYG", "QAR", "RON",
+        "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD", "SHP",
+        "SLE", "SOS", "SRD", "SSP", "STN", "SYP", "SZL", "THB", "TJS", "TMT",
+        "TND", "TOP", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU",
+        "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XOF", "XPF", "YER",
+        "ZAR", "ZMW", "ZWL",
     ];
+
+    public static readonly HashSet<string> All = new(Codes, StringComparer.Ordinal);
+
+    /// <summary>ISO 4217 currencies with 0 minor units.</summary>
+    private static readonly HashSet<string> ZeroMinor =
+    [
+        "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF",
+        "UGX", "VND", "VUV", "XAF", "XOF", "XPF",
+    ];
+
+    /// <summary>ISO 4217 currencies with 3 minor units.</summary>
+    private static readonly HashSet<string> ThreeMinor =
+    [
+        "BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND",
+    ];
+
+    public static int MinorUnits(string? currency)
+    {
+        var code = (currency ?? "").Trim().ToUpperInvariant();
+        if (ZeroMinor.Contains(code)) return 0;
+        if (ThreeMinor.Contains(code)) return 3;
+        return 2;
+    }
 }

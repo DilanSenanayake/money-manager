@@ -84,12 +84,11 @@ public sealed class ExportService(
 
     private static string AmountText(decimal amount, string? currency)
     {
-        if (string.Equals(currency, "JPY", StringComparison.OrdinalIgnoreCase))
-        {
-            return decimal.Round(amount, 0, MidpointRounding.AwayFromZero)
-                .ToString("0", CultureInfo.InvariantCulture);
-        }
-        return amount.ToString("0.00", CultureInfo.InvariantCulture);
+        var digits = Currencies.MinorUnits(currency);
+        var rounded = decimal.Round(amount, digits, MidpointRounding.AwayFromZero);
+        return digits == 0
+            ? rounded.ToString("0", CultureInfo.InvariantCulture)
+            : rounded.ToString($"F{digits}", CultureInfo.InvariantCulture);
     }
 
     private static string Csv(string? value)

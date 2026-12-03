@@ -5,9 +5,11 @@ const KNOWN = new Set<string>(CURRENCIES);
 const totalLine =
   /\b(grand\s+total|amount\s+due|balance\s+due|total\s+due|net\s+amount|amount\s+paid|total|to\s+pay|nett)\b/i;
 
+const ISO_CODES = CURRENCIES.join("|");
+
 function tokenPattern() {
   return new RegExp(
-    String.raw`(?<![A-Za-z])(?:sri\s+lankan?\s+rupees?|indian\s+rupees?|us\s+dollars?|australian\s+dollars?|canadian\s+dollars?|singapore\s+dollars?|swiss\s+francs?|british\s+pounds?|pound\s+sterling|japanese\s+yen)(?![A-Za-z])|US\$|(?<![A-Za-z])USD(?![A-Za-z])|(?<![A-Za-z])DOLLARS?(?![A-Za-z])|A\$|(?<![A-Za-z])AUD(?![A-Za-z])|C\$|(?<![A-Za-z])CAD(?![A-Za-z])|S\$|(?<![A-Za-z])SGD(?![A-Za-z])|€|(?<![A-Za-z])EUR(?:O(?:S)?|S)?(?![A-Za-z])|£|(?<![A-Za-z])GBP(?![A-Za-z])|(?<![A-Za-z])POUNDS?(?![A-Za-z])|(?<![A-Za-z])STERLING(?![A-Za-z])|¥|￥|(?<![A-Za-z])JPY(?![A-Za-z])|(?<![A-Za-z])YEN(?![A-Za-z])|(?<![A-Za-z])CHF(?![A-Za-z])|(?<![A-Za-z])FRANCS?(?![A-Za-z])|(?<![A-Za-z])LKR(?![A-Za-z])|(?<![A-Za-z])SLR(?![A-Za-z])|රු\.?|₹|(?<![A-Za-z])INR(?![A-Za-z])|(?<![A-Za-z])Rs\.?(?![A-Za-z])|(?<![A-Za-z])Rupees?(?![A-Za-z])|(?<![A-Za-z])\$(?=\s*\d)`,
+    String.raw`(?<![A-Za-z])(?:sri\s+lankan?\s+rupees?|indian\s+rupees?|us\s+dollars?|australian\s+dollars?|canadian\s+dollars?|singapore\s+dollars?|new\s+zealand\s+dollars?|hong\s+kong\s+dollars?|swiss\s+francs?|british\s+pounds?|pound\s+sterling|japanese\s+yen|chinese\s+yuan|korean\s+won|thai\s+baht|turkish\s+lira|russian\s+rubles?|vietnamese\s+dong|philippine\s+pesos?)(?![A-Za-z])|US\$|NZ\$|HK\$|A\$|C\$|S\$|(?<![A-Za-z])(?:${ISO_CODES})(?![A-Za-z])|(?<![A-Za-z])DOLLARS?(?![A-Za-z])|€|(?<![A-Za-z])EUR(?:O(?:S)?|S)?(?![A-Za-z])|£|(?<![A-Za-z])POUNDS?(?![A-Za-z])|(?<![A-Za-z])STERLING(?![A-Za-z])|¥|￥|(?<![A-Za-z])YEN(?![A-Za-z])|(?<![A-Za-z])YUAN(?![A-Za-z])|(?<![A-Za-z])RMB(?![A-Za-z])|(?<![A-Za-z])RENMINBI(?![A-Za-z])|(?<![A-Za-z])FRANCS?(?![A-Za-z])|₩|(?<![A-Za-z])WON(?![A-Za-z])|฿|(?<![A-Za-z])BAHT(?![A-Za-z])|₺|(?<![A-Za-z])LIRA(?![A-Za-z])|₽|(?<![A-Za-z])RUBLES?(?![A-Za-z])|(?<![A-Za-z])ROUBLES?(?![A-Za-z])|₴|(?<![A-Za-z])HRYVNIA(?![A-Za-z])|₦|(?<![A-Za-z])NAIRA(?![A-Za-z])|₱|₫|(?<![A-Za-z])DONG(?![A-Za-z])|₪|(?<![A-Za-z])SHEKELS?(?![A-Za-z])|රු\.?|₹|(?<![A-Za-z])SLR(?![A-Za-z])|(?<![A-Za-z])Rs\.?(?![A-Za-z])|(?<![A-Za-z])Rupees?(?![A-Za-z])|(?<![A-Za-z])\$(?=\s*\d)`,
     "gi"
   );
 }
@@ -62,6 +64,16 @@ function codeFor(token: string) {
     case "SINGAPORE DOLLAR":
     case "SINGAPORE DOLLARS":
       return "SGD";
+    case "NZ$":
+    case "NZD":
+    case "NEW ZEALAND DOLLAR":
+    case "NEW ZEALAND DOLLARS":
+      return "NZD";
+    case "HK$":
+    case "HKD":
+    case "HONG KONG DOLLAR":
+    case "HONG KONG DOLLARS":
+      return "HKD";
     case "€":
     case "EUR":
     case "EURO":
@@ -82,6 +94,12 @@ function codeFor(token: string) {
     case "YEN":
     case "JAPANESE YEN":
       return "JPY";
+    case "CNY":
+    case "RMB":
+    case "YUAN":
+    case "RENMINBI":
+    case "CHINESE YUAN":
+      return "CNY";
     case "CHF":
     case "FRANC":
     case "FRANCS":
@@ -104,8 +122,54 @@ function codeFor(token: string) {
     case "INDIAN RUPEE":
     case "INDIAN RUPEES":
       return "INR";
-    default:
-      return null;
+    case "₩":
+    case "KRW":
+    case "WON":
+    case "KOREAN WON":
+      return "KRW";
+    case "฿":
+    case "THB":
+    case "BAHT":
+    case "THAI BAHT":
+      return "THB";
+    case "₺":
+    case "TRY":
+    case "LIRA":
+    case "TURKISH LIRA":
+      return "TRY";
+    case "₽":
+    case "RUB":
+    case "RUBLE":
+    case "ROUBLE":
+    case "RUSSIAN RUBLE":
+      return "RUB";
+    case "₴":
+    case "UAH":
+    case "HRYVNIA":
+      return "UAH";
+    case "₦":
+    case "NGN":
+    case "NAIRA":
+      return "NGN";
+    case "₱":
+    case "PHP":
+    case "PHILIPPINE PESO":
+    case "PHILIPPINE PESOS":
+      return "PHP";
+    case "₫":
+    case "VND":
+    case "DONG":
+    case "VIETNAMESE DONG":
+      return "VND";
+    case "₪":
+    case "ILS":
+    case "SHEKEL":
+    case "SHEKELS":
+      return "ILS";
+    default: {
+      const code = normalizeToken(token);
+      return KNOWN.has(code) ? code : null;
+    }
   }
 }
 

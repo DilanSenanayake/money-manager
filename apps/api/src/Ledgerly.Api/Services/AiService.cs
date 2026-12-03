@@ -58,7 +58,7 @@ public sealed class AiService(
                 $"""
                 You are given plain text extracted by OCR from a photo of a bill, receipt, bus ticket, invoice, fare stub, or similar purchase document (may contain typos or junk lines). Accept any of these document types and extract structured purchase fields.
                 Amount must be the TOTAL paid for the whole document (not tax-only or a single unit price). Do not convert the amount yourself.
-                Currency must be the ISO code printed beside that total: USD, EUR, GBP, LKR, INR, JPY, AUD, CAD, CHF, or SGD. Read symbols and words on the document ($, €, £, ¥, ₹, Rs, euro, pound, dollar, rupee, yen, franc). If no currency is printed, use an empty string. Never guess USD, and never relabel the printed total as another currency.
+                Currency must be the ISO 4217 code printed beside that total (for example USD, EUR, GBP, LKR, INR, JPY, CNY, AUD, CAD, CHF, SGD, NZD, HKD, KRW, THB, AED, SAR). Read symbols and words on the document ($, €, £, ¥, ₹, ₩, ฿, Rs, euro, pound, dollar, rupee, yen, franc, yuan, won, baht). If no currency is printed, use an empty string. Never guess USD, and never relabel the printed total as another currency.
                 For each line_items entry, price must be the amount charged for the bought quantity on that line (line total = quantity × unit price when both appear). Do not use unit price alone when a line total is available or can be computed. Keep line prices in the same currency as the total.
                 {DateNormalizer.PromptRule(DateHelpers.LocalDateYyyyMmDd())}
                 Pick category as ONE of these exact names when possible: {categoryNames}.
@@ -73,7 +73,7 @@ public sealed class AiService(
 
             var schema =
                 """
-                {"merchant":"string","amount":number,"currency":"USD|EUR|GBP|LKR|INR|JPY|AUD|CAD|CHF|SGD|","date":"YYYY-MM-DD","category":"string","line_items":[{"name":"string","quantity":number|null,"price":number|null}],"notes":"string|null"}
+                {"merchant":"string","amount":number,"currency":"string","date":"YYYY-MM-DD","category":"string","line_items":[{"name":"string","quantity":number|null,"price":number|null}],"notes":"string|null"}
                 """;
 
             var result = await llm.GenerateObjectAsync<ReceiptExtraction>(prompt, schema, ct);
@@ -144,7 +144,7 @@ public sealed class AiService(
                 Parse this bank SMS / alert into structured transaction fields.
                 Credit = money received (income). Debit = money spent (expense).
                 Amount must be the number written in the message. Do not convert it.
-                Currency is the ISO code named in the message: USD, EUR, GBP, LKR, INR, JPY, AUD, CAD, CHF, or SGD. Rs, rupees, and රු mean LKR. $, dollars, and USD mean USD. € means EUR. £ means GBP. ₹ means INR. If the message names no currency, use an empty string.
+                Currency is the ISO 4217 code named in the message (for example USD, EUR, GBP, LKR, INR, JPY, CNY, AUD, CAD, CHF, SGD). Rs, rupees, and රු mean LKR. $, dollars, and USD mean USD. € means EUR. £ means GBP. ₹ means INR. ¥ means JPY unless yuan/CNY/RMB is written. If the message names no currency, use an empty string.
                 {DateNormalizer.PromptRule(DateHelpers.LocalDateYyyyMmDd())}
                 merchant is a short name for who was paid or what it was for. Read the whole message, then suggest a clearer short wording. Do not copy a raw fragment. Use "Unknown" only if nothing usable is there.
                 notes is an optional longer description. Leave it null when the short name is enough. Do not paste the message into notes.
@@ -216,7 +216,7 @@ public sealed class AiService(
                 Parse this short personal finance note into a single income or expense transaction. Prefer expense unless the text clearly means income (salary, refund, received, paid me, etc.).
                 {DateNormalizer.PromptRule(DateHelpers.LocalDateYyyyMmDd())}
                 Amount is the number written in the note. Do not convert it.
-                Currency is the ISO code named in the note: USD, EUR, GBP, LKR, INR, JPY, AUD, CAD, CHF, or SGD. Rs, rupees, and රු mean LKR. $, dollars, and USD mean USD. € means EUR. £ means GBP. ₹ means INR. If the note names no currency, use an empty string. Never guess a currency that is not written.
+                Currency is the ISO 4217 code named in the note (for example USD, EUR, GBP, LKR, INR, JPY, CNY, AUD, CAD, CHF, SGD). Rs, rupees, and රු mean LKR. $, dollars, and USD mean USD. € means EUR. £ means GBP. ₹ means INR. ¥ means JPY unless yuan/CNY/RMB is written. If the note names no currency, use an empty string. Never guess a currency that is not written.
                 For expense category use ONE of: {expenseNames.IfEmpty("Groceries, Dining, Transport, Shopping, Utilities, Health, Entertainment, Rent, Other")}.
                 For income category use ONE of: {incomeNames.IfEmpty("Salary, Freelance, Investments")}.
                 merchant is a short name for the entry, like "Coffee" or "Rent". notes is an optional longer description. Leave notes null when the short name is enough.
