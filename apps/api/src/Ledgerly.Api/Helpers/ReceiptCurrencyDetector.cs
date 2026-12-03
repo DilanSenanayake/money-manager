@@ -163,15 +163,27 @@ public static partial class ReceiptCurrencyDetector
             "A$" or "AUD" or "AUSTRALIAN DOLLAR" or "AUSTRALIAN DOLLARS" => "AUD",
             "C$" or "CAD" or "CANADIAN DOLLAR" or "CANADIAN DOLLARS" => "CAD",
             "S$" or "SGD" or "SINGAPORE DOLLAR" or "SINGAPORE DOLLARS" => "SGD",
+            "NZ$" or "NZD" or "NEW ZEALAND DOLLAR" or "NEW ZEALAND DOLLARS" => "NZD",
+            "HK$" or "HKD" or "HONG KONG DOLLAR" or "HONG KONG DOLLARS" => "HKD",
             "€" or "EUR" or "EURO" or "EUROS" => "EUR",
             "£" or "GBP" or "POUND" or "POUNDS" or "STERLING" or "BRITISH POUND" or "BRITISH POUNDS" or "POUND STERLING" => "GBP",
             "¥" or "￥" or "JPY" or "YEN" or "JAPANESE YEN" => "JPY",
+            "CNY" or "RMB" or "YUAN" or "RENMINBI" or "CHINESE YUAN" => "CNY",
             "CHF" or "FRANC" or "FRANCS" or "SWISS FRANC" or "SWISS FRANCS" => "CHF",
             "LKR" or "SLR" or "රු" or "SRI LANKA RUPEE" or "SRI LANKA RUPEES" or "SRI LANKAN RUPEE" or "SRI LANKAN RUPEES" => "LKR",
             "₹" or "INR" or "INDIAN RUPEE" or "INDIAN RUPEES" => "INR",
+            "₩" or "KRW" or "WON" or "KOREAN WON" => "KRW",
+            "฿" or "THB" or "BAHT" or "THAI BAHT" => "THB",
+            "₺" or "TRY" or "LIRA" or "TURKISH LIRA" => "TRY",
+            "₽" or "RUB" or "RUBLE" or "ROUBLE" or "RUSSIAN RUBLE" => "RUB",
+            "₴" or "UAH" or "HRYVNIA" => "UAH",
+            "₦" or "NGN" or "NAIRA" => "NGN",
+            "₱" or "PHP" or "PHILIPPINE PESO" or "PHILIPPINE PESOS" => "PHP",
+            "₫" or "VND" or "DONG" or "VIETNAMESE DONG" => "VND",
+            "₪" or "ILS" or "SHEKEL" or "SHEKELS" => "ILS",
             "RS" or "RUPEE" or "RUPEES" => "LKR",
             "$" => "USD",
-            _ => null,
+            _ => Currencies.All.Contains(value) ? value : null,
         };
     }
 
@@ -199,10 +211,30 @@ public static partial class ReceiptCurrencyDetector
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TotalLine();
 
-    [GeneratedRegex(
-        @"(?<![A-Za-z])(?:sri\s+lankan?\s+rupees?|indian\s+rupees?|us\s+dollars?|australian\s+dollars?|canadian\s+dollars?|singapore\s+dollars?|swiss\s+francs?|british\s+pounds?|pound\s+sterling|japanese\s+yen)(?![A-Za-z])|US\$|(?<![A-Za-z])USD(?![A-Za-z])|(?<![A-Za-z])DOLLARS?(?![A-Za-z])|A\$|(?<![A-Za-z])AUD(?![A-Za-z])|C\$|(?<![A-Za-z])CAD(?![A-Za-z])|S\$|(?<![A-Za-z])SGD(?![A-Za-z])|€|(?<![A-Za-z])EUR(?:O(?:S)?|S)?(?![A-Za-z])|£|(?<![A-Za-z])GBP(?![A-Za-z])|(?<![A-Za-z])POUNDS?(?![A-Za-z])|(?<![A-Za-z])STERLING(?![A-Za-z])|¥|￥|(?<![A-Za-z])JPY(?![A-Za-z])|(?<![A-Za-z])YEN(?![A-Za-z])|(?<![A-Za-z])CHF(?![A-Za-z])|(?<![A-Za-z])FRANCS?(?![A-Za-z])|(?<![A-Za-z])LKR(?![A-Za-z])|(?<![A-Za-z])SLR(?![A-Za-z])|රු\.?|₹|(?<![A-Za-z])INR(?![A-Za-z])|(?<![A-Za-z])Rs\.?(?![A-Za-z])|(?<![A-Za-z])Rupees?(?![A-Za-z])|(?<![A-Za-z])\$(?=\s*\d)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex Token();
+    private static readonly Regex TokenPattern = BuildTokenPattern();
+
+    private static Regex Token() => TokenPattern;
+
+    private static Regex BuildTokenPattern()
+    {
+        var codes = string.Join("|", Currencies.Codes);
+        var pattern =
+            @"(?<![A-Za-z])(?:sri\s+lankan?\s+rupees?|indian\s+rupees?|us\s+dollars?|australian\s+dollars?|canadian\s+dollars?|singapore\s+dollars?|new\s+zealand\s+dollars?|hong\s+kong\s+dollars?|swiss\s+francs?|british\s+pounds?|pound\s+sterling|japanese\s+yen|chinese\s+yuan|korean\s+won|thai\s+baht|turkish\s+lira|russian\s+rubles?|vietnamese\s+dong|philippine\s+pesos?)(?![A-Za-z])|"
+            + @"US\$|NZ\$|HK\$|A\$|C\$|S\$|"
+            + $@"(?<![A-Za-z])(?:{codes})(?![A-Za-z])|"
+            + @"(?<![A-Za-z])DOLLARS?(?![A-Za-z])|"
+            + @"€|(?<![A-Za-z])EUR(?:O(?:S)?|S)?(?![A-Za-z])|"
+            + @"£|(?<![A-Za-z])POUNDS?(?![A-Za-z])|(?<![A-Za-z])STERLING(?![A-Za-z])|"
+            + @"¥|￥|(?<![A-Za-z])YEN(?![A-Za-z])|(?<![A-Za-z])YUAN(?![A-Za-z])|(?<![A-Za-z])RMB(?![A-Za-z])|(?<![A-Za-z])RENMINBI(?![A-Za-z])|"
+            + @"(?<![A-Za-z])FRANCS?(?![A-Za-z])|"
+            + @"₩|(?<![A-Za-z])WON(?![A-Za-z])|฿|(?<![A-Za-z])BAHT(?![A-Za-z])|₺|(?<![A-Za-z])LIRA(?![A-Za-z])|"
+            + @"₽|(?<![A-Za-z])RUBLES?(?![A-Za-z])|(?<![A-Za-z])ROUBLES?(?![A-Za-z])|₴|(?<![A-Za-z])HRYVNIA(?![A-Za-z])|"
+            + @"₦|(?<![A-Za-z])NAIRA(?![A-Za-z])|₱|(?<![A-Za-z])philippine\s+pesos?(?![A-Za-z])|₫|(?<![A-Za-z])DONG(?![A-Za-z])|"
+            + @"₪|(?<![A-Za-z])SHEKELS?(?![A-Za-z])|"
+            + @"රු\.?|₹|(?<![A-Za-z])SLR(?![A-Za-z])|(?<![A-Za-z])Rs\.?(?![A-Za-z])|(?<![A-Za-z])Rupees?(?![A-Za-z])|"
+            + @"(?<![A-Za-z])\$(?=\s*\d)";
+        return new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+    }
 
     [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
     private static partial Regex Whitespace();

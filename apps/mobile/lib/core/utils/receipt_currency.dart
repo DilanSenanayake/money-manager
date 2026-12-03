@@ -1,23 +1,29 @@
-const _known = {
-  'USD',
-  'EUR',
-  'GBP',
-  'LKR',
-  'INR',
-  'JPY',
-  'AUD',
-  'CAD',
-  'CHF',
-  'SGD',
-};
+import '../constants/app_constants.dart';
+
+final _known = AppConstants.currencies.toSet();
 
 final _totalLine = RegExp(
   r'\b(grand\s+total|amount\s+due|balance\s+due|total\s+due|net\s+amount|amount\s+paid|total|to\s+pay|nett)\b',
   caseSensitive: false,
 );
 
+final _isoCodes = AppConstants.currencies.join('|');
+
 final _token = RegExp(
-  r'(?<![A-Za-z])(?:sri\s+lankan?\s+rupees?|indian\s+rupees?|us\s+dollars?|australian\s+dollars?|canadian\s+dollars?|singapore\s+dollars?|swiss\s+francs?|british\s+pounds?|pound\s+sterling|japanese\s+yen)(?![A-Za-z])|US\$|(?<![A-Za-z])USD(?![A-Za-z])|(?<![A-Za-z])DOLLARS?(?![A-Za-z])|A\$|(?<![A-Za-z])AUD(?![A-Za-z])|C\$|(?<![A-Za-z])CAD(?![A-Za-z])|S\$|(?<![A-Za-z])SGD(?![A-Za-z])|€|(?<![A-Za-z])EUR(?:O(?:S)?|S)?(?![A-Za-z])|£|(?<![A-Za-z])GBP(?![A-Za-z])|(?<![A-Za-z])POUNDS?(?![A-Za-z])|(?<![A-Za-z])STERLING(?![A-Za-z])|¥|￥|(?<![A-Za-z])JPY(?![A-Za-z])|(?<![A-Za-z])YEN(?![A-Za-z])|(?<![A-Za-z])CHF(?![A-Za-z])|(?<![A-Za-z])FRANCS?(?![A-Za-z])|(?<![A-Za-z])LKR(?![A-Za-z])|(?<![A-Za-z])SLR(?![A-Za-z])|රු\.?|₹|(?<![A-Za-z])INR(?![A-Za-z])|(?<![A-Za-z])Rs\.?(?![A-Za-z])|(?<![A-Za-z])Rupees?(?![A-Za-z])|(?<![A-Za-z])\$(?=\s*\d)',
+  '(?<![A-Za-z])(?:sri\\s+lankan?\\s+rupees?|indian\\s+rupees?|us\\s+dollars?|australian\\s+dollars?|canadian\\s+dollars?|singapore\\s+dollars?|new\\s+zealand\\s+dollars?|hong\\s+kong\\s+dollars?|swiss\\s+francs?|british\\s+pounds?|pound\\s+sterling|japanese\\s+yen|chinese\\s+yuan|korean\\s+won|thai\\s+baht|turkish\\s+lira|russian\\s+rubles?|vietnamese\\s+dong|philippine\\s+pesos?)(?![A-Za-z])|'
+  r'US\$|NZ\$|HK\$|A\$|C\$|S\$|'
+  '(?<![A-Za-z])(?:$_isoCodes)(?![A-Za-z])|'
+  r'(?<![A-Za-z])DOLLARS?(?![A-Za-z])|'
+  r'€|(?<![A-Za-z])EUR(?:O(?:S)?|S)?(?![A-Za-z])|'
+  r'£|(?<![A-Za-z])POUNDS?(?![A-Za-z])|(?<![A-Za-z])STERLING(?![A-Za-z])|'
+  r'¥|￥|(?<![A-Za-z])YEN(?![A-Za-z])|(?<![A-Za-z])YUAN(?![A-Za-z])|(?<![A-Za-z])RMB(?![A-Za-z])|(?<![A-Za-z])RENMINBI(?![A-Za-z])|'
+  r'(?<![A-Za-z])FRANCS?(?![A-Za-z])|'
+  r'₩|(?<![A-Za-z])WON(?![A-Za-z])|฿|(?<![A-Za-z])BAHT(?![A-Za-z])|₺|(?<![A-Za-z])LIRA(?![A-Za-z])|'
+  r'₽|(?<![A-Za-z])RUBLES?(?![A-Za-z])|(?<![A-Za-z])ROUBLES?(?![A-Za-z])|₴|(?<![A-Za-z])HRYVNIA(?![A-Za-z])|'
+  r'₦|(?<![A-Za-z])NAIRA(?![A-Za-z])|₱|₫|(?<![A-Za-z])DONG(?![A-Za-z])|'
+  r'₪|(?<![A-Za-z])SHEKELS?(?![A-Za-z])|'
+  r'රු\.?|₹|(?<![A-Za-z])SLR(?![A-Za-z])|(?<![A-Za-z])Rs\.?(?![A-Za-z])|(?<![A-Za-z])Rupees?(?![A-Za-z])|'
+  r'(?<![A-Za-z])\$(?=\s*\d)',
   caseSensitive: false,
 );
 
@@ -76,6 +82,16 @@ String? _codeFor(String token) {
     case 'SINGAPORE DOLLAR':
     case 'SINGAPORE DOLLARS':
       return 'SGD';
+    case 'NZ\$':
+    case 'NZD':
+    case 'NEW ZEALAND DOLLAR':
+    case 'NEW ZEALAND DOLLARS':
+      return 'NZD';
+    case 'HK\$':
+    case 'HKD':
+    case 'HONG KONG DOLLAR':
+    case 'HONG KONG DOLLARS':
+      return 'HKD';
     case '€':
     case 'EUR':
     case 'EURO':
@@ -96,6 +112,12 @@ String? _codeFor(String token) {
     case 'YEN':
     case 'JAPANESE YEN':
       return 'JPY';
+    case 'CNY':
+    case 'RMB':
+    case 'YUAN':
+    case 'RENMINBI':
+    case 'CHINESE YUAN':
+      return 'CNY';
     case 'CHF':
     case 'FRANC':
     case 'FRANCS':
@@ -118,8 +140,53 @@ String? _codeFor(String token) {
     case 'INDIAN RUPEE':
     case 'INDIAN RUPEES':
       return 'INR';
+    case '₩':
+    case 'KRW':
+    case 'WON':
+    case 'KOREAN WON':
+      return 'KRW';
+    case '฿':
+    case 'THB':
+    case 'BAHT':
+    case 'THAI BAHT':
+      return 'THB';
+    case '₺':
+    case 'TRY':
+    case 'LIRA':
+    case 'TURKISH LIRA':
+      return 'TRY';
+    case '₽':
+    case 'RUB':
+    case 'RUBLE':
+    case 'ROUBLE':
+    case 'RUSSIAN RUBLE':
+      return 'RUB';
+    case '₴':
+    case 'UAH':
+    case 'HRYVNIA':
+      return 'UAH';
+    case '₦':
+    case 'NGN':
+    case 'NAIRA':
+      return 'NGN';
+    case '₱':
+    case 'PHP':
+    case 'PHILIPPINE PESO':
+    case 'PHILIPPINE PESOS':
+      return 'PHP';
+    case '₫':
+    case 'VND':
+    case 'DONG':
+    case 'VIETNAMESE DONG':
+      return 'VND';
+    case '₪':
+    case 'ILS':
+    case 'SHEKEL':
+    case 'SHEKELS':
+      return 'ILS';
     default:
-      return null;
+      final code = _normalize(token);
+      return _known.contains(code) ? code : null;
   }
 }
 
